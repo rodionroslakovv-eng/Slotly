@@ -1,0 +1,11 @@
+.dart_tool/
+build/
+.flutter-plugins*
+android/local.properties
+android/.gradle/
+.idea/
+*.iml
+.local-data/
+.firebase/
+*-debug.log
+*-debug.*.log

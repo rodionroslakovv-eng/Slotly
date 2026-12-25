@@ -1,0 +1,1 @@
+{"version":"0.2.0","configurations":[{"name":"Slotly (Chrome)","request":"launch","type":"dart","deviceId":"chrome","toolArgs":["--web-port=8742"]},{"name":"Slotly (Android)","request":"launch","type":"dart"}]}

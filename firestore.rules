@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function contact(d) {
+      return d.name is string && d.name.size() >= 2 && d.name.size() <= 80
+        && d.phone is string && d.phone.matches('^([+]7|8)[0-9]{10}$');
+    }
+    match /users/{uid} {
+      allow get: if owner(uid);
+      allow create, update: if owner(uid) &&
+        request.resource.data.keys().hasOnly(['name','phone']) &&
+        contact(request.resource.data);
+      match /bookings/{id} {
+        function valid(d) {
+          return d.keys().hasOnly(['id','name','phone','service','start','cancelled'])
+            && d.id == id && id.matches('^[0-9]{1,24}$')
+            && contact(d) && d['service'] in ['loft','pt','plan','flow','stretch','run']
+            && d.start is timestamp && d.cancelled is bool;
+        }
+        allow read: if owner(uid);
+        allow create: if owner(uid) && valid(request.resource.data)
+          && request.resource.data.start > request.time && !request.resource.data.cancelled;
+        allow update: if owner(uid) && valid(request.resource.data)
+          && !resource.data.cancelled && resource.data.start > request.time
+          && request.resource.data['service'] == resource.data['service']
+          && request.resource.data.start > request.time
+          && (!request.resource.data.cancelled ||
+             request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cancelled']));
+      }
+    }
+  }
+}
+
